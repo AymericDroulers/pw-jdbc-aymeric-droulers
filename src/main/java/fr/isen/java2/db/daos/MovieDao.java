@@ -7,15 +7,13 @@ import java.util.List;
 import fr.isen.java2.db.entities.Genre;
 import fr.isen.java2.db.entities.Movie;
 
-import static fr.isen.java2.db.daos.DataSourceFactory.getDataSource;
 
 public class MovieDao {
 
 	public List<Movie> listMovies() {
 
 		List<Movie> movieList = new ArrayList<Movie>();
-
-		try(Connection connection = getDataSource().getConnection()){
+		try(Connection connection = DriverManager.getConnection("jdbc:sqlite:sqlite.db")){
 			try(Statement statement = connection.createStatement()){
 				try(ResultSet results = statement.executeQuery("SELECT * FROM movie JOIN genre ON movie.genre_id = genre.idgenre")){
 					while(results.next()){
@@ -43,7 +41,7 @@ public class MovieDao {
 
 	public List<Movie> listMoviesByGenre(String genreName) {
 		List<Movie> movieList= new ArrayList<Movie>();
-		try(Connection connection = getDataSource().getConnection()){
+		try(Connection connection = DriverManager.getConnection("jdbc:sqlite:sqlite.db")){
 			try(PreparedStatement statement = connection.prepareStatement("SELECT * FROM movie JOIN genre ON movie.genre_id = genre.idgenre WHERE genre.name = ?")){
 				statement.setString(1, genreName);
 				try(ResultSet results = statement.executeQuery()){
@@ -70,7 +68,7 @@ public class MovieDao {
 	}
 
 	public Movie addMovie(Movie movie) {
-		try(Connection connection = getDataSource().getConnection()){
+		try(Connection connection = DriverManager.getConnection("jdbc:sqlite:sqlite.db")){
 			String sqlQuerry = " INSERT INTO movie(title,release_date,genre_id,duration,director,summary) VALUES(?,?,?,?,?,?)";
 			try(PreparedStatement statement = connection.prepareStatement(sqlQuerry)){
 				statement.setString(1, movie.getTitle());
